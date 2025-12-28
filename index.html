@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matematik Penaltı - 3D Oyun</title>
+    <meta name="description" content="Ortaokul öğrencileri için eğlenceli matematik penaltı oyunu">
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <!-- 3D Canvas Container -->
+    <div id="game-container"></div>
+
+    <!-- Start Screen -->
+    <div id="start-screen" class="screen active">
+        <div class="modal glass">
+            <h1>⚽ Matematik Penaltı</h1>
+            <p class="subtitle">Matematik bil, gol at!</p>
+
+            <div class="player-setup">
+                <h3>Oyuncu Sayısı</h3>
+                <div class="player-count-selector">
+                    <button class="count-btn active" data-count="2">2</button>
+                    <button class="count-btn" data-count="3">3</button>
+                    <button class="count-btn" data-count="4">4</button>
+                </div>
+
+                <h3>Takım Seç</h3>
+                <div id="player-names">
+                    <div class="player-input">
+                        <select class="team-selector" data-player="0">
+                            <option value="#E30613">🔴 Galatasaray</option>
+                            <option value="#1C3D7A">🔵 Fenerbahçe</option>
+                            <option value="#000000">⚫ Beşiktaş</option>
+                            <option value="#004B8D">🔵 Trabzonspor</option>
+                            <option value="#FF6B6B" selected>🔴 Kırmızı Takım</option>
+                            <option value="#4ECDC4">🟢 Yeşil Takım</option>
+                            <option value="#FFE66D">🟡 Sarı Takım</option>
+                            <option value="#9B59B6">🟣 Mor Takım</option>
+                        </select>
+                        <input type="text" placeholder="Oyuncu 1" maxlength="12" data-player="0">
+                    </div>
+                    <div class="player-input">
+                        <select class="team-selector" data-player="1">
+                            <option value="#E30613">🔴 Galatasaray</option>
+                            <option value="#1C3D7A">🔵 Fenerbahçe</option>
+                            <option value="#000000">⚫ Beşiktaş</option>
+                            <option value="#004B8D">🔵 Trabzonspor</option>
+                            <option value="#FF6B6B">🔴 Kırmızı Takım</option>
+                            <option value="#4ECDC4" selected>🟢 Yeşil Takım</option>
+                            <option value="#FFE66D">🟡 Sarı Takım</option>
+                            <option value="#9B59B6">🟣 Mor Takım</option>
+                        </select>
+                        <input type="text" placeholder="Oyuncu 2" maxlength="12" data-player="1">
+                    </div>
+                </div>
+            </div>
+
+            <button id="start-game-btn" class="btn-primary">
+                <span>🎮 Oyunu Başlat</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Question Screen -->
+    <div id="question-screen" class="screen">
+        <div class="question-modal glass">
+            <div class="question-header">
+                <span class="current-player"></span>
+                <div class="timer">
+                    <svg class="timer-ring" viewBox="0 0 100 100">
+                        <circle class="timer-bg" cx="50" cy="50" r="45" />
+                        <circle class="timer-progress" cx="50" cy="50" r="45" />
+                    </svg>
+                    <span class="timer-text">15</span>
+                </div>
+            </div>
+
+            <div class="question-content">
+                <h2 id="question-text">5 + 3 × 2 = ?</h2>
+            </div>
+
+            <div id="answer-options" class="answer-grid">
+                <!-- Options will be generated dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Shot Control Screen -->
+    <div id="shot-screen" class="screen">
+        <div class="shot-controls">
+            <!-- Power Bar -->
+            <div class="control-section power-section">
+                <label>GÜÇ</label>
+                <div class="power-bar-container">
+                    <div class="power-bar">
+                        <div class="power-fill"></div>
+                        <div class="power-zones">
+                            <span class="zone weak"></span>
+                            <span class="zone medium"></span>
+                            <span class="zone strong"></span>
+                        </div>
+                    </div>
+                    <span class="power-value">0%</span>
+                </div>
+            </div>
+
+            <!-- Direction Selector -->
+            <div class="control-section direction-section">
+                <label>YÖN</label>
+                <div class="goal-grid">
+                    <button class="goal-zone" data-zone="tl">↖</button>
+                    <button class="goal-zone" data-zone="tc">↑</button>
+                    <button class="goal-zone" data-zone="tr">↗</button>
+                    <button class="goal-zone" data-zone="ml">←</button>
+                    <button class="goal-zone selected" data-zone="mc">●</button>
+                    <button class="goal-zone" data-zone="mr">→</button>
+                    <button class="goal-zone" data-zone="bl">↙</button>
+                    <button class="goal-zone" data-zone="bc">↓</button>
+                    <button class="goal-zone" data-zone="br">↘</button>
+                </div>
+            </div>
+
+            <!-- Curve Slider -->
+            <div class="control-section curve-section">
+                <label>FALSO</label>
+                <div class="curve-slider-container">
+                    <span>◀ Sol</span>
+                    <input type="range" id="curve-slider" min="-100" max="100" value="0">
+                    <span>Sağ ▶</span>
+                </div>
+                <span class="curve-value">0</span>
+            </div>
+
+            <!-- Shoot Button -->
+            <button id="shoot-btn" class="btn-shoot">
+                <span>⚽ ŞUT ÇEK!</span>
+            </button>
+        </div>
+
+        <!-- Score Display -->
+        <div class="score-display glass">
+            <div id="scores-container">
+                <!-- Scores will be generated dynamically -->
+            </div>
+            <div class="round-info">
+                Tur: <span id="current-round">1</span> / <span id="total-rounds">5</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Result Popup -->
+    <div id="result-popup" class="popup">
+        <div class="popup-content glass">
+            <div class="result-icon"></div>
+            <h2 class="result-text"></h2>
+            <p class="result-detail"></p>
+        </div>
+    </div>
+
+    <!-- Game Over Screen -->
+    <div id="gameover-screen" class="screen">
+        <div class="modal glass gameover-modal">
+            <h1>🏆 Oyun Bitti!</h1>
+            <div id="final-scores"></div>
+            <div id="winner-display"></div>
+            <button id="restart-btn" class="btn-primary">
+                <span>🔄 Yeniden Oyna</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <!-- Game Scripts -->
+    <script src="js/questions.js"></script>
+    <script src="js/scene.js"></script>
+    <script src="js/ball.js"></script>
+    <script src="js/goalkeeper.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/main.js"></script>
+</body>
+
+</html>
